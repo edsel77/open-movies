@@ -28,8 +28,10 @@ jobs:
       - name: Decode Release Keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "${{ runner.temp }}/release.jks"
+          keytool -list -keystore "${{ runner.temp }}/release.jks" -storepass "$KEYSTORE_PASSWORD"
 
       - name: Extract version from tag
         id: version
