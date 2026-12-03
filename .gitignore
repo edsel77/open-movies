@@ -1,0 +1,24 @@
+# Gradle & Build
+.gradle/
+build/
+app/build/
+app-release
+
+# Local configuration (contains SDK path & local API keys)
+local.properties
+
+# IDE
+.idea/
+*.iml
+.kotlin/
+
+# Keystores & secrets
+*.jks
+*.keystore
+*.p12
+*.pem
+.env
+
+# OS
+.DS_Store
+Thumbs.db
