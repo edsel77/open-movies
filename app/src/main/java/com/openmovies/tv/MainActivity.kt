@@ -3,14 +3,19 @@ package com.openmovies.tv
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,16 +24,27 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.tv.material3.Button
+import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Surface
+import androidx.tv.material3.SurfaceDefaults
+import androidx.tv.material3.Text
 import androidx.tv.material3.darkColorScheme
 import com.openmovies.tv.ui.screens.CategoryScreen
 import com.openmovies.tv.ui.screens.DetailsScreen
@@ -46,72 +62,164 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
-                OpenMoviesNavHost()
-                UpdateCheckerDialog()
-            }
-        }
-    }
-}
+                var availableUpdate by remember { mutableStateOf<UpdateInfo?>(null) }
+                var showUpdateDialog by remember { mutableStateOf(false) }
 
-@Composable
-private fun UpdateCheckerDialog() {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var availableUpdate by remember { mutableStateOf<UpdateInfo?>(null) }
-    var isDownloading by remember { mutableStateOf(false) }
-    var progress by remember { mutableFloatStateOf(0f) }
+                LaunchedEffect(Unit) {
+                    val found = AppUpdater.checkForUpdate()
+                    if (found != null) {
+                        availableUpdate = found
+                        showUpdateDialog = true
+                    }
+                }
 
-    LaunchedEffect(Unit) {
-        availableUpdate = AppUpdater.checkForUpdate()
-    }
+                OpenMoviesNavHost(
+                    hasUpdate = availableUpdate != null,
+                    onUpdateClick = { showUpdateDialog = true }
+                )
 
-    val update = availableUpdate ?: return
-    AlertDialog(
-        onDismissRequest = { if (!isDownloading) availableUpdate = null },
-        title = { Text("Update Available (v${update.versionName})") },
-        text = {
-            Column {
-                Text(update.releaseNotes)
-                if (isDownloading) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier.fillMaxWidth()
+                val update = availableUpdate
+                if (showUpdateDialog && update != null) {
+                    UpdateCheckerDialog(
+                        update = update,
+                        onDismiss = { showUpdateDialog = false }
                     )
                 }
             }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = !isDownloading,
-                onClick = {
-                    isDownloading = true
-                    scope.launch {
-                        val ok = AppUpdater.downloadAndInstall(
-                            context = context,
-                            downloadUrl = update.apkDownloadUrl,
-                            onProgress = { progress = it }
-                        )
-                        isDownloading = false
-                        if (ok) availableUpdate = null
-                    }
-                }
-            ) {
-                Text(if (isDownloading) "Downloading..." else "Update Now")
-            }
-        },
-        dismissButton = {
-            if (!isDownloading) {
-                TextButton(onClick = { availableUpdate = null }) {
-                    Text("Later")
-                }
-            }
         }
-    )
+    }
 }
 
 @Composable
-private fun OpenMoviesNavHost() {
+private fun UpdateCheckerDialog(
+    update: UpdateInfo,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var isDownloading by remember { mutableStateOf(false) }
+    var progress by remember { mutableFloatStateOf(0f) }
+
+    Dialog(
+        onDismissRequest = { if (!isDownloading) onDismiss() }
+    ) {
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            colors = SurfaceDefaults.colors(containerColor = Color(0xFF16181F)),
+            border = androidx.tv.material3.Border(
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f))
+            ),
+            modifier = Modifier.width(420.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(28.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = "Update Available",
+                        color = Color.White,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(Color(0xFFE50914).copy(alpha = 0.2f))
+                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                    ) {
+                        Text(
+                            text = "v${update.versionName}",
+                            color = Color(0xFFFF4D58),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Text(
+                    text = if (isDownloading) {
+                        "Downloading update... ${(progress * 100).toInt()}%"
+                    } else {
+                        "A new version of OpenMovies is ready to install."
+                    },
+                    color = Color.White.copy(alpha = 0.72f),
+                    fontSize = 14.sp
+                )
+
+                if (isDownloading) {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        color = Color(0xFFE50914),
+                        trackColor = Color.White.copy(alpha = 0.14f),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)
+                ) {
+                    if (!isDownloading) {
+                        Button(
+                            onClick = onDismiss,
+                            colors = ButtonDefaults.colors(
+                                containerColor = Color.White.copy(alpha = 0.10f),
+                                contentColor = Color.White,
+                                focusedContainerColor = Color.White.copy(alpha = 0.24f),
+                                focusedContentColor = Color.White
+                            ),
+                            shape = ButtonDefaults.shape(shape = RoundedCornerShape(10.dp))
+                        ) {
+                            Text("Later")
+                        }
+                    }
+
+                    Button(
+                        enabled = !isDownloading,
+                        onClick = {
+                            isDownloading = true
+                            scope.launch {
+                                val ok = AppUpdater.downloadAndInstall(
+                                    context = context,
+                                    downloadUrl = update.apkDownloadUrl,
+                                    onProgress = { progress = it }
+                                )
+                                isDownloading = false
+                                if (ok) onDismiss()
+                            }
+                        },
+                        colors = ButtonDefaults.colors(
+                            containerColor = Color(0xFFE50914),
+                            contentColor = Color.White,
+                            focusedContainerColor = Color(0xFFFF1F2B),
+                            focusedContentColor = Color.White
+                        ),
+                        shape = ButtonDefaults.shape(shape = RoundedCornerShape(10.dp))
+                    ) {
+                        Text(if (isDownloading) "Downloading..." else "Update Now")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OpenMoviesNavHost(
+    hasUpdate: Boolean,
+    onUpdateClick: () -> Unit
+) {
     val navController = rememberNavController()
 
     NavHost(navController = navController, startDestination = "home") {
@@ -133,7 +241,9 @@ private fun OpenMoviesNavHost() {
                 },
                 onServiceClick = { providerId ->
                     navController.navigate("service/$providerId")
-                }
+                },
+                hasUpdate = hasUpdate,
+                onUpdateClick = onUpdateClick
             )
         }
 

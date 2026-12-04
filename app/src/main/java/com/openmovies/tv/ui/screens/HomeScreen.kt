@@ -49,6 +49,8 @@ fun HomeScreen(
     onSearchClick: () -> Unit,
     onCategoryClick: () -> Unit,
     onServiceClick: (String) -> Unit,
+    hasUpdate: Boolean = false,
+    onUpdateClick: () -> Unit = {},
     viewModel: HomeViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -109,6 +111,8 @@ fun HomeScreen(
                                 onMoreInfoClick = onItemClick,
                                 onSearchClick = onSearchClick,
                                 onCategoryClick = onCategoryClick,
+                                hasUpdate = hasUpdate,
+                                onUpdateClick = onUpdateClick,
                                 mediaFilter = mediaFilter,
                                 onFilterChange = { selected ->
                                     mediaFilter = if (mediaFilter == selected) "all" else selected
@@ -120,6 +124,8 @@ fun HomeScreen(
                             TopHeader(
                                 onSearchClick = onSearchClick,
                                 onCategoryClick = onCategoryClick,
+                                hasUpdate = hasUpdate,
+                                onUpdateClick = onUpdateClick,
                                 mediaFilter = mediaFilter,
                                 onFilterChange = { selected ->
                                     mediaFilter = if (mediaFilter == selected) "all" else selected
@@ -150,6 +156,8 @@ fun HomeScreen(
 private fun TopHeader(
     onSearchClick: () -> Unit,
     onCategoryClick: () -> Unit,
+    hasUpdate: Boolean,
+    onUpdateClick: () -> Unit,
     mediaFilter: String,
     onFilterChange: (String) -> Unit
 ) {
@@ -222,6 +230,20 @@ private fun TopHeader(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Search")
             }
+
+            if (hasUpdate) {
+                Button(
+                    onClick = onUpdateClick,
+                    colors = ButtonDefaults.colors(
+                        containerColor = Color(0xFFE50914),
+                        contentColor = Color.White,
+                        focusedContainerColor = Color(0xFFFF1F2B),
+                        focusedContentColor = Color.White
+                    )
+                ) {
+                    Text("Update")
+                }
+            }
         }
     }
 }
@@ -234,6 +256,8 @@ private fun FeaturedBanner(
     onMoreInfoClick: (MediaItem) -> Unit,
     onSearchClick: () -> Unit,
     onCategoryClick: () -> Unit,
+    hasUpdate: Boolean,
+    onUpdateClick: () -> Unit,
     mediaFilter: String,
     onFilterChange: (String) -> Unit
 ) {
@@ -285,6 +309,8 @@ private fun FeaturedBanner(
             TopHeader(
                 onSearchClick = onSearchClick,
                 onCategoryClick = onCategoryClick,
+                hasUpdate = hasUpdate,
+                onUpdateClick = onUpdateClick,
                 mediaFilter = mediaFilter,
                 onFilterChange = onFilterChange
             )
