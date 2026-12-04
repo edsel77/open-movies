@@ -1,6 +1,7 @@
 package com.openmovies.tv.ui.screens
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -481,6 +482,11 @@ fun MediaPosterCard(
     Column(modifier = Modifier.width(140.dp)) {
         Card(
             onClick = onClick,
+            border = CardDefaults.border(
+                focusedBorder = Border(
+                    border = BorderStroke(3.dp, Color(0xFFE50914))
+                )
+            ),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(210.dp)
