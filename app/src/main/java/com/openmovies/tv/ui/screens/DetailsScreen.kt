@@ -33,6 +33,7 @@ import com.openmovies.tv.data.model.MediaItem
 fun DetailsScreen(
     mediaType: String,
     mediaId: Int,
+    returnedServerIndex: Int? = null,
     onBack: () -> Unit,
     onPlayClick: (mediaType: String, mediaId: Int, season: Int, episode: Int, serverIndex: Int) -> Unit,
     onItemClick: (MediaItem) -> Unit
@@ -43,6 +44,11 @@ fun DetailsScreen(
     var episodes by remember(mediaType, mediaId) { mutableStateOf<List<Episode>>(emptyList()) }
     val serverNames = remember { listOf("vidlink.pro", "vidsrc.to", "vidsrc.pm", "multiembed.mov", "embed.su") }
     var selectedServerIndex by remember { mutableIntStateOf(0) }
+    LaunchedEffect(returnedServerIndex) {
+        if (returnedServerIndex != null) {
+            selectedServerIndex = returnedServerIndex
+        }
+    }
     val playFocusRequester = remember { FocusRequester() }
     val listState = rememberLazyListState()
 

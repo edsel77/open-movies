@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -310,9 +311,13 @@ private fun OpenMoviesNavHost(
         ) { backStackEntry ->
             val mediaType = backStackEntry.arguments?.getString("mediaType") ?: "movie"
             val mediaId = backStackEntry.arguments?.getInt("mediaId") ?: 0
+            val returnedServerIndex by backStackEntry.savedStateHandle
+                .getStateFlow<Int?>("selectedServerIndex", null)
+                .collectAsState()
             DetailsScreen(
                 mediaType = mediaType,
                 mediaId = mediaId,
+                returnedServerIndex = returnedServerIndex,
                 onBack = { navController.popBackStack() },
                 onPlayClick = { type, id, season, episode, serverIndex ->
                     navController.navigate("player/$type/$id/$season/$episode/$serverIndex")
@@ -345,6 +350,9 @@ private fun OpenMoviesNavHost(
                 season = season,
                 episode = episode,
                 initialServerIndex = serverIndex,
+                onServerChanged = { newIndex ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set("selectedServerIndex", newIndex)
+                },
                 onBack = { navController.popBackStack() }
             )
         }

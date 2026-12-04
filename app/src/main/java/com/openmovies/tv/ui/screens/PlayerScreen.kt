@@ -47,6 +47,7 @@ fun PlayerScreen(
     season: Int = 1,
     episode: Int = 1,
     initialServerIndex: Int = 0,
+    onServerChanged: (Int) -> Unit = {},
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
@@ -89,6 +90,7 @@ fun PlayerScreen(
     fun tryNextServer() {
         if (serverIndex < servers.lastIndex) {
             serverIndex += 1
+            onServerChanged(serverIndex)
             isLoading = true
             errorText = null
         } else {
@@ -194,23 +196,27 @@ fun PlayerScreen(
 
     LaunchedEffect(playerUrl) {
         isLoading = true
+        var videoPlaying = false
         webView.loadUrl(playerUrl)
         // Poll SPA content after load: auto-switch if "Couldn't Find" / "not found" appears or no video plays
-        for (tick in 1..5) {
+        for (tick in 1..6) {
             kotlinx.coroutines.delay(2000)
-            var shouldSwitch = false
             webView.evaluateJavascript(
                 "(function(){var t=(document.body&&document.body.innerText)||'';if(t.indexOf(\"Couldn't Find\")!==-1||t.indexOf('not found')!==-1){return 'NOT_FOUND';}document.querySelectorAll('div,iframe').forEach(function(el){var s=window.getComputedStyle(el);if((s.position==='fixed'||s.position==='absolute')&&parseInt(s.zIndex)>1000&&!el.querySelector('video')&&el.tagName!=='VIDEO'){el.style.display='none';}});var v=document.querySelector('video');if(v&&v.readyState>0){v.muted=false;v.volume=1.0;v.play().catch(function(){});return 'PLAYING';}return 'WAIT';})();"
             ) { res ->
                 if (res?.contains("NOT_FOUND") == true) {
                     tryNextServer()
-                } else if (res?.contains("PLAYING") == true && cursorActive) {
-                    showServerBar = false
+                } else if (res?.contains("PLAYING") == true) {
+                    videoPlaying = true
+                    isLoading = false
+                    if (cursorActive) {
+                        showServerBar = false
+                    }
                 }
             }
-            if (!isLoading && tick >= 5) break
+            if (videoPlaying) break
         }
-        if (isLoading) {
+        if (!videoPlaying) {
             tryNextServer()
         }
     }
