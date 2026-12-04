@@ -1,0 +1,43 @@
+name: Auto Tag
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  auto-tag:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.PAT || github.token }}
+
+      - name: Auto-increment tag if HEAD has no tag
+        run: |
+          git fetch --tags
+
+          EXISTING_TAG=$(git tag --points-at HEAD)
+          if [ -n "$EXISTING_TAG" ]; then
+            echo "Commit already has tag(s): $EXISTING_TAG. Skipping auto-tag."
+            exit 0
+          fi
+
+          LATEST_TAG=$(git tag -l "v*.*.*" --sort=-v:refname | head -n 1)
+          if [ -z "$LATEST_TAG" ]; then
+            LATEST_TAG="v0.0.0"
+          fi
+
+          VERSION=${LATEST_TAG#v}
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
+          NEW_TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+
+          echo "Latest tag: $LATEST_TAG -> New tag: $NEW_TAG"
+          git tag "$NEW_TAG"
+          git push origin "$NEW_TAG"
