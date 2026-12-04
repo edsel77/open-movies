@@ -405,7 +405,7 @@ fun PlayerScreen(
                             contentColor = Color.White
                         )
                     ) {
-                        Text("Server ${index + 1} ($name)", fontSize = 12.sp)
+                        Text("Server ${index + 1}", fontSize = 12.sp)
                     }
                 }
             }

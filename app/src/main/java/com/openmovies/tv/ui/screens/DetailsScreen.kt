@@ -165,7 +165,7 @@ fun DetailsScreen(
                                 contentColor = Color.White
                             )
                         ) {
-                            Text("Server ${selectedServerIndex + 1}: ${serverNames[selectedServerIndex]}")
+                            Text("Server ${selectedServerIndex + 1}")
                         }
                     }
                 }
