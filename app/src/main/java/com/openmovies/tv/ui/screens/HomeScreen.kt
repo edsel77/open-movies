@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
@@ -477,38 +478,52 @@ fun MediaPosterCard(
     item: MediaItem,
     onClick: () -> Unit
 ) {
-    Card(
-        onClick = onClick,
-        modifier = Modifier
-            .width(140.dp)
-            .height(210.dp)
-    ) {
-        Box(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.width(140.dp)) {
+        Card(
+            onClick = onClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(210.dp)
+        ) {
             AsyncImage(
                 model = item.posterUrl(),
                 contentDescription = item.displayTitle,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.BottomCenter)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color(0xCC000000))
-                        )
-                    )
-                    .padding(8.dp)
-            ) {
-                Text(
-                    text = item.displayTitle,
-                    color = Color.White,
-                    fontSize = 12.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = item.displayTitle,
+            color = Color.White,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Star,
+                contentDescription = null,
+                tint = Color(0xFFE50914),
+                modifier = Modifier.size(12.dp)
+            )
+            val metaParts = buildList {
+                add(String.format("%.1f", item.voteAverage))
+                if (item.displayYear.isNotBlank()) add(item.displayYear)
+                add(if (item.isTv) "TV Show" else "Movie")
             }
+            Text(
+                text = metaParts.joinToString(" • "),
+                color = Color(0xFF9CA3AF),
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
