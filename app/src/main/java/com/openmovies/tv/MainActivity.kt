@@ -49,6 +49,7 @@ import androidx.tv.material3.darkColorScheme
 import com.openmovies.tv.ui.screens.CategoryScreen
 import com.openmovies.tv.ui.screens.DetailsScreen
 import com.openmovies.tv.ui.screens.HomeScreen
+import com.openmovies.tv.ui.screens.MediaBrowseScreen
 import com.openmovies.tv.ui.screens.PlayerScreen
 import com.openmovies.tv.ui.screens.SearchScreen
 import com.openmovies.tv.ui.screens.ServiceScreen
@@ -239,6 +240,9 @@ private fun OpenMoviesNavHost(
                 onCategoryClick = {
                     navController.navigate("categories")
                 },
+                onBrowseClick = { mediaType ->
+                    navController.navigate("browse/$mediaType")
+                },
                 onServiceClick = { providerId ->
                     navController.navigate("service/$providerId")
                 },
@@ -264,6 +268,21 @@ private fun OpenMoviesNavHost(
 
         composable("categories") {
             CategoryScreen(
+                onBack = { navController.popBackStack() },
+                onItemClick = { item ->
+                    val type = if (item.isTv) "tv" else "movie"
+                    navController.navigate("details/$type/${item.id}")
+                }
+            )
+        }
+
+        composable(
+            route = "browse/{mediaType}",
+            arguments = listOf(navArgument("mediaType") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val mediaType = backStackEntry.arguments?.getString("mediaType") ?: "movie"
+            MediaBrowseScreen(
+                initialMediaType = mediaType,
                 onBack = { navController.popBackStack() },
                 onItemClick = { item ->
                     val type = if (item.isTv) "tv" else "movie"

@@ -48,6 +48,7 @@ fun HomeScreen(
     onPlayClick: (MediaItem) -> Unit,
     onSearchClick: () -> Unit,
     onCategoryClick: () -> Unit,
+    onBrowseClick: (String) -> Unit,
     onServiceClick: (String) -> Unit,
     hasUpdate: Boolean = false,
     onUpdateClick: () -> Unit = {},
@@ -111,6 +112,7 @@ fun HomeScreen(
                                 onMoreInfoClick = onItemClick,
                                 onSearchClick = onSearchClick,
                                 onCategoryClick = onCategoryClick,
+                                onBrowseClick = onBrowseClick,
                                 hasUpdate = hasUpdate,
                                 onUpdateClick = onUpdateClick,
                                 mediaFilter = mediaFilter,
@@ -124,6 +126,7 @@ fun HomeScreen(
                             TopHeader(
                                 onSearchClick = onSearchClick,
                                 onCategoryClick = onCategoryClick,
+                                onBrowseClick = onBrowseClick,
                                 hasUpdate = hasUpdate,
                                 onUpdateClick = onUpdateClick,
                                 mediaFilter = mediaFilter,
@@ -156,6 +159,7 @@ fun HomeScreen(
 private fun TopHeader(
     onSearchClick: () -> Unit,
     onCategoryClick: () -> Unit,
+    onBrowseClick: (String) -> Unit,
     hasUpdate: Boolean,
     onUpdateClick: () -> Unit,
     mediaFilter: String,
@@ -198,7 +202,7 @@ private fun TopHeader(
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Button(
-                onClick = { onFilterChange("movie") },
+                onClick = { onBrowseClick("movie") },
                 colors = ButtonDefaults.colors(
                     containerColor = if (mediaFilter == "movie") Color(0xFFE50914) else Color(0xAA222226),
                     contentColor = Color.White
@@ -208,7 +212,7 @@ private fun TopHeader(
             }
 
             Button(
-                onClick = { onFilterChange("tv") },
+                onClick = { onBrowseClick("tv") },
                 colors = ButtonDefaults.colors(
                     containerColor = if (mediaFilter == "tv") Color(0xFFE50914) else Color(0xAA222226),
                     contentColor = Color.White
@@ -256,6 +260,7 @@ private fun FeaturedBanner(
     onMoreInfoClick: (MediaItem) -> Unit,
     onSearchClick: () -> Unit,
     onCategoryClick: () -> Unit,
+    onBrowseClick: (String) -> Unit,
     hasUpdate: Boolean,
     onUpdateClick: () -> Unit,
     mediaFilter: String,
@@ -309,6 +314,7 @@ private fun FeaturedBanner(
             TopHeader(
                 onSearchClick = onSearchClick,
                 onCategoryClick = onCategoryClick,
+                onBrowseClick = onBrowseClick,
                 hasUpdate = hasUpdate,
                 onUpdateClick = onUpdateClick,
                 mediaFilter = mediaFilter,
