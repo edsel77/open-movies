@@ -399,7 +399,7 @@ private fun FeaturedBanner(
 private fun PickServiceRow(onServiceClick: (String) -> Unit) {
     Column(modifier = Modifier.padding(top = 20.dp)) {
         Text(
-            text = "Pick a service",
+            text = "Streaming Services",
             color = Color.White,
             fontSize = 20.sp,
             fontWeight = FontWeight.SemiBold,
