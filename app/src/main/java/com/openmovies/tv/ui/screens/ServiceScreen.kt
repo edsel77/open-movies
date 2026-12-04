@@ -4,8 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -64,25 +66,67 @@ fun ServiceScreen(
     var isSeries by remember { mutableStateOf(false) }
     var itemsList by remember { mutableStateOf<List<MediaItem>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
+    var isLoadingMore by remember { mutableStateOf(false) }
+    var currentPage by remember { mutableIntStateOf(1) }
+    var totalPages by remember { mutableIntStateOf(1) }
+    val gridState = rememberLazyGridState()
+
+    suspend fun fetchPage(page: Int) = if (isSeries) {
+        TmdbClient.api.discoverTv(
+            withWatchProviders = selectedService.id,
+            watchRegion = "US",
+            page = page
+        )
+    } else {
+        TmdbClient.api.discoverMoviesByProvider(
+            withWatchProviders = selectedService.id,
+            watchRegion = "US",
+            page = page
+        )
+    }
 
     LaunchedEffect(selectedService, isSeries) {
         isLoading = true
-        itemsList = try {
-            if (isSeries) {
-                TmdbClient.api.discoverTv(
-                    withWatchProviders = selectedService.id,
-                    watchRegion = "US"
-                ).results
-            } else {
-                TmdbClient.api.discoverMoviesByProvider(
-                    withWatchProviders = selectedService.id,
-                    watchRegion = "US"
-                ).results
-            }
+        isLoadingMore = false
+        currentPage = 1
+        totalPages = 1
+        itemsList = emptyList()
+        try {
+            val response = fetchPage(1)
+            itemsList = response.results.distinctBy { it.id }
+            totalPages = response.totalPages
         } catch (_: Exception) {
-            emptyList()
+            itemsList = emptyList()
         }
         isLoading = false
+    }
+
+    LaunchedEffect(gridState, selectedService, isSeries) {
+        snapshotFlow {
+            val layoutInfo = gridState.layoutInfo
+            val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
+            lastVisible to layoutInfo.totalItemsCount
+        }.collect { (lastVisible, totalItems) ->
+            if (
+                totalItems > 0 &&
+                lastVisible >= totalItems - 10 &&
+                !isLoading &&
+                !isLoadingMore &&
+                currentPage < totalPages
+            ) {
+                isLoadingMore = true
+                val nextPage = currentPage + 1
+                try {
+                    val response = fetchPage(nextPage)
+                    itemsList = (itemsList + response.results).distinctBy { it.id }
+                    currentPage = nextPage
+                    totalPages = response.totalPages
+                } catch (_: Exception) {
+                    // Keep existing items if loading the next page fails.
+                }
+                isLoadingMore = false
+            }
+        }
     }
 
     Column(
@@ -177,12 +221,25 @@ fun ServiceScreen(
                 )
             } else {
                 LazyVerticalGrid(
+                    state = gridState,
                     columns = GridCells.Adaptive(minSize = 140.dp),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     items(itemsList, key = { it.id }) { item ->
                         MediaPosterCard(item = item, onClick = { onItemClick(item) })
+                    }
+                    if (isLoadingMore) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(color = Color(0xFFE50914))
+                            }
+                        }
                     }
                 }
             }
